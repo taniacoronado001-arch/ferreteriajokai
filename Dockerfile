@@ -32,5 +32,7 @@ RUN npm install && npm run build
 # Permisos para que Laravel pueda escribir en storage
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 
+RUN docker-php-ext-install pdo pdo_pgsql
+
 # Comando de inicio: ejecuta las migraciones y enciende Apache
 CMD php artisan migrate --force && apache2-foreground
