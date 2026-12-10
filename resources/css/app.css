@@ -1,0 +1,181 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* ==========================================================================
+   Ferretería Jokai · identidad visual (Parte 2)
+   ========================================================================== */
+
+:root {
+    --jk-negro: #121417;
+    --jk-negro-2: #1c2026;
+    --jk-negro-3: #2c313a;
+    --jk-amarillo: #f5b800;
+    --jk-amarillo-hover: #ffc72c;
+    --jk-amarillo-suave: #fff6d6;
+    --jk-texto: #1b1e23;
+    --jk-gris: #5b616c;
+    --jk-borde: #e1e3e8;
+    --jk-fondo: #f4f5f7;
+    --jk-blanco: #ffffff;
+    --jk-ok: #157347;
+    --jk-ok-fondo: #e7f5ee;
+    --jk-error: #b42318;
+    --jk-error-fondo: #fdecea;
+    --jk-info: #1d5fa8;
+    --jk-info-fondo: #e8f1fb;
+    --jk-radio: 10px;
+}
+
+body {
+    background: var(--jk-fondo);
+    color: var(--jk-texto);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    -webkit-text-size-adjust: 100%;
+}
+
+/* ---------- Botones ---------- */
+.jk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.jk-btn:focus-visible { outline: 3px solid var(--jk-amarillo); outline-offset: 2px; }
+.jk-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.jk-btn-primario { background: var(--jk-amarillo); color: var(--jk-negro); }
+.jk-btn-primario:hover:not(:disabled) { background: var(--jk-amarillo-hover); }
+.jk-btn-oscuro { background: var(--jk-negro); color: #fff; }
+.jk-btn-oscuro:hover:not(:disabled) { background: var(--jk-negro-3); }
+.jk-btn-borde { background: transparent; border-color: var(--jk-borde); color: var(--jk-texto); }
+.jk-btn-borde:hover:not(:disabled) { border-color: var(--jk-negro); }
+.jk-btn-peligro { background: var(--jk-error); color: #fff; }
+.jk-btn-sm { padding: 6px 12px; font-size: 13.5px; }
+.jk-btn-bloque { width: 100%; }
+
+/* ---------- Campos de formulario ---------- */
+.jk-campo { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; min-width: 0; }
+.jk-campo label { font-size: 14px; font-weight: 600; color: var(--jk-texto); }
+.jk-campo .req { color: var(--jk-error); }
+.jk-campo input,
+.jk-campo select,
+.jk-campo textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #c9ccd3;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--jk-texto);
+    font-family: inherit;
+    font-size: 15px;
+}
+.jk-campo input:focus,
+.jk-campo select:focus,
+.jk-campo textarea:focus {
+    outline: none;
+    border-color: var(--jk-negro);
+    box-shadow: 0 0 0 3px var(--jk-amarillo);
+}
+.jk-campo.con-error input,
+.jk-campo.con-error select,
+.jk-campo.con-error textarea { border-color: var(--jk-error); }
+.jk-campo .ayuda { margin: 0; font-size: 13px; color: var(--jk-gris); }
+.jk-campo .error { margin: 0; font-size: 13px; color: var(--jk-error); font-weight: 600; }
+.jk-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 16px; }
+.jk-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45; margin-bottom: 16px; }
+.jk-check input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--jk-negro); flex: none; }
+
+/* ---------- Contenedores ---------- */
+.jk-contenedor { width: 100%; max-width: 1180px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+.jk-tarjeta { background: #fff; border: 1px solid var(--jk-borde); border-radius: var(--jk-radio); padding: 20px 22px; }
+.jk-tarjeta h2 { margin: 0 0 14px; font-size: 17px; }
+.jk-vacio { margin: 0; padding: 18px 0; color: var(--jk-gris); text-align: center; }
+
+/* ---------- Alertas ---------- */
+.jk-alerta {
+    display: flex; gap: 12px; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 16px; padding: 12px 14px; border-radius: 8px; border-left: 5px solid; font-size: 14.5px;
+}
+.jk-alerta.ok { background: var(--jk-ok-fondo); border-color: var(--jk-ok); color: #0e4f31; }
+.jk-alerta.error { background: var(--jk-error-fondo); border-color: var(--jk-error); color: #7a1a12; }
+.jk-alerta.info { background: var(--jk-info-fondo); border-color: var(--jk-info); color: #164a82; }
+.jk-alerta button { background: none; border: 0; cursor: pointer; font-size: 18px; line-height: 1; color: inherit; }
+
+/* ---------- Tablas ---------- */
+.jk-tabla-caja { overflow-x: auto; border: 1px solid var(--jk-borde); border-radius: var(--jk-radio); background: #fff; }
+.jk-tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.jk-tabla th {
+    padding: 11px 14px; text-align: left; white-space: nowrap; font-size: 13px; letter-spacing: 0.02em;
+    background: var(--jk-negro); color: #fff;
+}
+.jk-tabla td { padding: 11px 14px; border-top: 1px solid var(--jk-borde); vertical-align: middle; }
+.jk-tabla tbody tr:nth-child(even) td { background: #fafafb; }
+.jk-tabla .sub { display: block; color: var(--jk-gris); font-size: 12.5px; }
+.jk-tabla .acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.jk-tabla .der { text-align: right; }
+
+/* ---------- Insignias ---------- */
+.jk-insignia { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700; }
+.jk-insignia.ok { background: var(--jk-ok-fondo); color: var(--jk-ok); }
+.jk-insignia.gris { background: #eceef1; color: var(--jk-gris); }
+.jk-insignia.amarillo { background: var(--jk-amarillo-suave); color: #6b4e00; }
+
+/* ---------- Barra de filtros y paginación ---------- */
+.jk-filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 16px; }
+.jk-filtros .jk-campo { margin: 0; flex: 1 1 180px; }
+.jk-pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 14px; color: var(--jk-gris); }
+.jk-pager .botones { display: flex; gap: 8px; }
+
+/* ---------- Ventana modal ---------- */
+.jk-modal-fondo {
+    position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center;
+    padding: 24px 12px; overflow-y: auto; background: rgba(18, 20, 23, 0.6);
+}
+.jk-modal { width: 100%; max-width: 640px; background: #fff; border-radius: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+.jk-modal-cab { display: flex; justify-content: space-between; align-items: center; padding: 16px 22px; border-bottom: 4px solid var(--jk-amarillo); background: var(--jk-negro); color: #fff; border-radius: 12px 12px 0 0; }
+.jk-modal-cab h2 { margin: 0; font-size: 18px; }
+.jk-modal-cab button { background: none; border: 0; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.jk-modal-cuerpo { padding: 22px; }
+.jk-modal-pie { display: flex; justify-content: flex-end; gap: 10px; padding: 0 22px 22px; flex-wrap: wrap; }
+
+.jk-insignia.azul { background: var(--jk-info-fondo); color: var(--jk-info); }
+.jk-insignia.rojo { background: var(--jk-error-fondo); color: var(--jk-error); }
+
+/* Campo numérico corto (cantidades) */
+.jk-cantidad {
+    width: 96px;
+    padding: 8px 10px;
+    border: 1.5px solid #c9ccd3;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--jk-texto);
+    font-family: inherit;
+    font-size: 15px;
+}
+.jk-cantidad:focus { outline: none; border-color: var(--jk-negro); box-shadow: 0 0 0 3px var(--jk-amarillo); }
+
+/* Texto de ayuda y migas de pan */
+.jk-migas { margin: 0 0 14px; font-size: 14px; color: var(--jk-gris); }
+.jk-migas a { color: var(--jk-gris); }
+.jk-migas a:hover { color: var(--jk-texto); }
+
+/* Resumen de totales */
+.jk-totales { margin: 0; padding: 0; list-style: none; }
+.jk-totales li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.jk-totales .grande { border-top: 2px solid var(--jk-negro); margin-top: 6px; padding-top: 10px; font-size: 19px; font-weight: 800; }

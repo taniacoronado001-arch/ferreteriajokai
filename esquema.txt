@@ -1,0 +1,1794 @@
+﻿=== 0001_01_01_000001_create_cache_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('cache', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->mediumText('value');
+            $table->bigInteger('expiration')->index();
+        });
+
+        Schema::create('cache_locks', function (Blueprint $table) {
+            $table->string('key')->primary();
+            $table->string('owner');
+            $table->bigInteger('expiration')->index();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('cache');
+        Schema::dropIfExists('cache_locks');
+    }
+};
+=== 0001_01_01_000002_create_jobs_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('queue')->index();
+            $table->longText('payload');
+            $table->unsignedSmallInteger('attempts');
+            $table->unsignedInteger('reserved_at')->nullable();
+            $table->unsignedInteger('available_at');
+            $table->unsignedInteger('created_at');
+        });
+
+        Schema::create('job_batches', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->string('name');
+            $table->integer('total_jobs');
+            $table->integer('pending_jobs');
+            $table->integer('failed_jobs');
+            $table->longText('failed_job_ids');
+            $table->mediumText('options')->nullable();
+            $table->integer('cancelled_at')->nullable();
+            $table->integer('created_at');
+            $table->integer('finished_at')->nullable();
+        });
+
+        Schema::create('failed_jobs', function (Blueprint $table) {
+            $table->id();
+            $table->string('uuid')->unique();
+            $table->string('connection');
+            $table->string('queue');
+            $table->longText('payload');
+            $table->longText('exception');
+            $table->timestamp('failed_at')->useCurrent();
+
+            $table->index(['connection', 'queue', 'failed_at']);
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('jobs');
+        Schema::dropIfExists('job_batches');
+        Schema::dropIfExists('failed_jobs');
+    }
+};
+=== 2026_11_28_032253_create_sessions_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        // RecuperaciÃ³n de contraseÃ±a (la usa Laravel cuando programemos el login)
+        Schema::create('password_reset_tokens', function (Blueprint $table) {
+            $table->string('email')->primary();
+            $table->string('token');
+            $table->timestamp('created_at')->nullable();
+        });
+
+        // Sesiones guardadas en la base de datos
+        Schema::create('sessions', function (Blueprint $table) {
+            $table->string('id')->primary();
+            $table->foreignId('user_id')->nullable()->index();
+            $table->string('ip_address', 45)->nullable();
+            $table->text('user_agent')->nullable();
+            $table->longText('payload');
+            $table->integer('last_activity')->index();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+    }
+};
+=== 2026_11_28_201411_create_roles_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('roles', function (Blueprint $table) {
+            $table->increments('id_rol');
+
+            $table->string('nombre_rol', 60)->unique();
+            $table->string('descripcion_rol', 255)->nullable();
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('roles');
+    }
+};
+=== 2026_11_28_201532_create_tipos_usuario_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('tipos_usuario', function (Blueprint $table) {
+            $table->increments('id_tipo_usuario');
+
+            $table->string('nombre_tipo_usuario', 60)->unique();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('tipos_usuario');
+    }
+};
+=== 2026_11_28_201619_create_departamentos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('departamentos', function (Blueprint $table) {
+            $table->increments('id_departamento');
+
+            $table->string('codigo_divipola', 2)->unique();
+            $table->string('nombre_departamento', 100)->unique();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('departamentos');
+    }
+};
+=== 2026_11_28_201714_create_categorias_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('categorias', function (Blueprint $table) {
+            $table->increments('id_categoria');
+
+            $table->string('nombre_categoria', 100)->unique();
+            $table->string('descripcion_categoria', 255)->nullable();
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('categorias');
+    }
+};
+=== 2026_11_28_201807_create_marcas_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('marcas', function (Blueprint $table) {
+            $table->increments('id_marca');
+
+            $table->string('nombre_marca', 100)->unique();
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('marcas');
+    }
+};
+=== 2026_11_28_201904_create_unidades_medida_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('unidades_medida', function (Blueprint $table) {
+            $table->increments('id_unidad_medida');
+
+            $table->string('nombre_unidad', 50)->unique();
+            $table->string('abreviatura', 10)->unique();
+            // true para productos que se venden por metro, kilo, libra o litro
+            $table->boolean('permite_decimales')->default(false);
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('unidades_medida');
+    }
+};
+=== 2026_11_28_201959_create_promociones_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('promociones', function (Blueprint $table) {
+            $table->increments('id_promocion');
+
+            $table->string('nombre_promocion', 150);
+            $table->text('descripcion_promocion')->nullable();
+            $table->decimal('porcentaje_descuento', 5, 2);
+            $table->date('fecha_inicio');
+            $table->date('fecha_fin');
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->timestamps();
+            $table->index(['estado', 'fecha_inicio', 'fecha_fin']);
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('promociones');
+    }
+};
+=== 2026_11_28_202138_create_estados_cotizacion_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('estados_cotizacion', function (Blueprint $table) {
+            $table->increments('id_estado_cotizacion');
+
+            $table->string('nombre_estado_cotizacion', 50)->unique();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('estados_cotizacion');
+    }
+};
+=== 2026_11_28_202213_create_tipos_pedido_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('tipos_pedido', function (Blueprint $table) {
+            $table->increments('id_tipo_pedido');
+
+            $table->string('nombre_tipo_pedido', 50)->unique();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('tipos_pedido');
+    }
+};
+=== 2026_11_28_202256_create_estados_pedido_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('estados_pedido', function (Blueprint $table) {
+            $table->increments('id_estado_pedido');
+
+            $table->string('nombre_estado_pedido', 50)->unique();
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('estados_pedido');
+    }
+};
+=== 2026_11_28_202511_create_metodos_pago_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('metodos_pago', function (Blueprint $table) {
+            $table->increments('id_metodo_pago');
+
+            $table->string('nombre_metodo_pago', 50)->unique();
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('metodos_pago');
+    }
+};
+=== 2026_11_28_202902_create_tiendas_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('tiendas', function (Blueprint $table) {
+            $table->increments('id_tienda');
+
+            $table->string('nombre_tienda', 150);
+            $table->string('nit', 20)->unique();
+            $table->string('correo_tienda', 150)->nullable();
+            $table->string('telefono_tienda', 30)->nullable();
+            $table->string('logo_tienda', 255)->nullable();
+            $table->text('descripcion_tienda')->nullable();
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->timestamps();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('tiendas');
+    }
+};
+=== 2026_11_28_203042_create_municipios_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('municipios', function (Blueprint $table) {
+            $table->increments('id_municipio');
+
+            $table->string('codigo_divipola', 5)->unique();
+            $table->string('nombre_municipio', 100);
+            $table->unsignedInteger('id_departamento');
+            $table->timestamps();
+            $table->unique(['id_departamento', 'nombre_municipio']);
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_departamento');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('municipios');
+    }
+};
+=== 2026_11_28_203133_create_usuarios_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('usuarios', function (Blueprint $table) {
+            $table->id('id_usuario');
+
+            // Datos personales
+            $table->string('nombre_usuario', 150);
+            $table->string('telefono', 30);
+            $table->string('direccion', 150)->nullable();
+            $table->unsignedInteger('id_municipio');
+
+            // Acceso (Laravel espera las columnas email y password)
+            $table->string('email', 150)->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password', 255);
+            $table->rememberToken();
+
+            // ClasificaciÃ³n
+            $table->unsignedInteger('id_rol');
+            $table->unsignedInteger('id_tipo_usuario');
+            // Solo para personal: sucursal donde trabaja. Los clientes lo dejan vacÃ­o.
+            $table->unsignedInteger('id_sucursal')->nullable();
+
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->dateTime('ultimo_acceso')->nullable();
+            $table->timestamps();
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_municipio');
+            $table->index('id_rol');
+            $table->index('id_tipo_usuario');
+            $table->index('id_sucursal');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('usuarios');
+    }
+};
+=== 2026_11_28_203224_create_sucursales_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('sucursales', function (Blueprint $table) {
+            $table->increments('id_sucursal');
+
+            $table->string('nombre_sucursal', 150);
+            $table->unsignedInteger('id_tienda');
+            // Puede quedar vacÃ­o hasta asignar al administrador
+            $table->unsignedBigInteger('id_usuario_administrador')->nullable();
+            $table->unsignedInteger('id_municipio');
+            $table->string('direccion_sucursal', 150);
+            $table->string('telefono_sucursal', 30);
+            // NÃºmero al que llegan los mensajes del botÃ³n de WhatsApp (con indicativo, ej. 573001234567)
+            $table->string('whatsapp_sucursal', 20)->nullable();
+            $table->string('horario_atencion', 255)->nullable();
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->timestamps();
+            $table->unique(['id_tienda', 'nombre_sucursal']);
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_tienda');
+            $table->index('id_usuario_administrador');
+            $table->index('id_municipio');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('sucursales');
+    }
+};
+=== 2026_11_28_203358_create_productos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('productos', function (Blueprint $table) {
+            $table->increments('id_producto');
+
+            // Referencia interna o cÃ³digo de barras
+            $table->string('codigo_producto', 40)->unique();
+            $table->string('nombre_producto', 200);
+            $table->text('descripcion')->nullable();
+            $table->text('caracteristicas')->nullable();
+
+            // Precio de venta con IVA incluido, en pesos colombianos
+            $table->decimal('precio_producto', 12, 2);
+
+            $table->unsignedInteger('id_categoria');
+            $table->unsignedInteger('id_marca')->nullable();
+            $table->unsignedInteger('id_unidad_medida');
+
+            // Peso por unidad de venta, en kilogramos
+            $table->decimal('peso', 10, 3)->nullable();
+            $table->string('fotografia', 255)->nullable();
+            // Para mostrarlo en la pÃ¡gina de inicio
+            $table->boolean('destacado')->default(false);
+            $table->enum('estado', ['Activo', 'Inactivo'])->default('Activo');
+            $table->timestamps();
+            $table->index('nombre_producto');
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_categoria');
+            $table->index('id_marca');
+            $table->index('id_unidad_medida');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('productos');
+    }
+};
+=== 2026_11_28_203554_create_inventarios_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('inventarios', function (Blueprint $table) {
+            $table->increments('id_inventario');
+
+            $table->unsignedInteger('id_producto');
+            $table->unsignedInteger('id_sucursal');
+            // Decimal porque hay productos que se venden por metro, kilo o libra
+            $table->decimal('stock', 12, 2)->default(0);
+            // Por debajo de este valor se genera una alerta de reposiciÃ³n
+            $table->decimal('stock_minimo', 12, 2)->default(0);
+            $table->timestamps();
+            $table->unique(['id_producto', 'id_sucursal']);
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_producto');
+            $table->index('id_sucursal');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('inventarios');
+    }
+};
+=== 2026_11_28_203719_create_productos_promociones_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('productos_promociones', function (Blueprint $table) {
+            $table->increments('id_producto_promocion');
+
+            $table->unsignedInteger('id_producto');
+            $table->unsignedInteger('id_promocion');
+            $table->timestamps();
+            $table->unique(['id_producto', 'id_promocion']);
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_producto');
+            $table->index('id_promocion');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('productos_promociones');
+    }
+};
+=== 2026_11_28_204100_create_movimientos_inventario_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('movimientos_inventario', function (Blueprint $table) {
+            $table->increments('id_movimiento_inventario');
+
+            $table->unsignedInteger('id_inventario');
+            // QuiÃ©n registrÃ³ el movimiento
+            $table->unsignedBigInteger('id_usuario');
+            // Si la salida se debe a un pedido, se enlaza aquÃ­
+            $table->unsignedInteger('id_pedido')->nullable();
+
+            $table->enum('tipo_movimiento', ['ENTRADA', 'SALIDA', 'AJUSTE']);
+            $table->decimal('cantidad', 12, 2);
+            $table->decimal('stock_anterior', 12, 2);
+            $table->decimal('stock_nuevo', 12, 2);
+            $table->dateTime('fecha_movimiento')->useCurrent();
+            $table->string('observacion', 255)->nullable();
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_inventario');
+            $table->index('id_usuario');
+            $table->index('id_pedido');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('movimientos_inventario');
+    }
+};
+=== 2026_11_28_204516_create_carritos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('carritos', function (Blueprint $table) {
+            $table->increments('id_carrito');
+
+            $table->unsignedBigInteger('id_usuario');
+            $table->enum('estado', ['activo', 'procesado', 'abandonado'])->default('activo');
+            $table->timestamps();
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_usuario');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('carritos');
+    }
+};
+=== 2026_11_28_204716_create_detalle_carrito_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('detalle_carrito', function (Blueprint $table) {
+            $table->increments('id_detalle_carrito');
+
+            $table->unsignedInteger('id_carrito');
+            $table->unsignedInteger('id_producto');
+            $table->decimal('cantidad', 12, 2);
+            // Precio del producto cuando el cliente lo agregÃ³
+            $table->decimal('precio_unitario', 12, 2);
+            $table->timestamps();
+            $table->unique(['id_carrito', 'id_producto']);
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_carrito');
+            $table->index('id_producto');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('detalle_carrito');
+    }
+};
+=== 2026_11_28_204827_create_clientes_cotizacion_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('clientes_cotizacion', function (Blueprint $table) {
+            $table->increments('id_cliente_cotizacion');
+
+            $table->unsignedBigInteger('id_usuario')->nullable();
+            $table->unsignedInteger('id_tipo_usuario');
+            $table->string('nombre', 150);
+            // Persona natural: cÃ©dula. Empresa: razÃ³n social y NIT.
+            $table->string('cedula', 20)->nullable();
+            $table->string('razon_social', 200)->nullable();
+            $table->string('nit', 20)->nullable();
+            $table->string('email', 150);
+            $table->string('telefono', 30);
+            $table->string('direccion', 150)->nullable();
+            $table->unsignedInteger('id_municipio');
+            $table->timestamps();
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_usuario');
+            $table->index('id_tipo_usuario');
+            $table->index('id_municipio');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('clientes_cotizacion');
+    }
+};
+=== 2026_11_28_205339_create_cotizaciones_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('cotizaciones', function (Blueprint $table) {
+            $table->increments('id_cotizacion');
+
+            // Consecutivo visible para el cliente, ej. COT-2026-0001
+            $table->string('numero_cotizacion', 20)->unique();
+
+            // Cliente registrado (vacÃ­o si cotizÃ³ sin cuenta)
+            $table->unsignedBigInteger('id_usuario')->nullable();
+            $table->unsignedInteger('id_cliente_cotizacion');
+            // Sucursal que atiende y empleado que responde
+            $table->unsignedInteger('id_sucursal');
+            $table->unsignedBigInteger('id_usuario_responsable')->nullable();
+            $table->unsignedInteger('id_estado_cotizacion');
+
+            $table->dateTime('fecha_solicitud');
+            $table->dateTime('fecha_respuesta')->nullable();
+            // Hasta cuÃ¡ndo es vÃ¡lido el precio cotizado
+            $table->date('fecha_vencimiento')->nullable();
+
+            $table->decimal('subtotal', 14, 2)->default(0);
+            $table->decimal('valor_descuento', 14, 2)->default(0);
+            $table->decimal('valor_total', 14, 2)->default(0);
+
+            $table->text('observaciones_cliente')->nullable();
+            $table->text('observaciones_administrador')->nullable();
+            $table->timestamps();
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_usuario');
+            $table->index('id_cliente_cotizacion');
+            $table->index('id_sucursal');
+            $table->index('id_usuario_responsable');
+            $table->index('id_estado_cotizacion');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('cotizaciones');
+    }
+};
+=== 2026_11_28_205824_create_detalle_cotizacion_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('detalle_cotizacion', function (Blueprint $table) {
+            $table->increments('id_detalle_cotizacion');
+
+            $table->unsignedInteger('id_cotizacion');
+            $table->unsignedInteger('id_producto');
+            $table->decimal('cantidad', 12, 2);
+            // Precio acordado en la cotizaciÃ³n (puede diferir del precio actual del catÃ¡logo)
+            $table->decimal('precio_unitario', 12, 2);
+            $table->decimal('subtotal', 14, 2);
+            $table->timestamps();
+            $table->unique(['id_cotizacion', 'id_producto']);
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_cotizacion');
+            $table->index('id_producto');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('detalle_cotizacion');
+    }
+};
+=== 2026_11_28_210021_create_pedidos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('pedidos', function (Blueprint $table) {
+            $table->increments('id_pedido');
+
+            // Consecutivo visible para el cliente, ej. PED-2026-0001
+            $table->string('numero_pedido', 20)->unique();
+
+            $table->unsignedBigInteger('id_usuario');
+            // Una cotizaciÃ³n solo puede convertirse en un pedido
+            $table->unsignedInteger('id_cotizacion')->nullable()->unique();
+            $table->unsignedInteger('id_sucursal');
+            $table->unsignedInteger('id_tipo_pedido');
+            $table->unsignedInteger('id_estado_pedido');
+
+            $table->dateTime('fecha_pedido');
+            // Productos + costo de domicilio
+            $table->decimal('valor_total', 14, 2);
+
+            // Entrega
+            $table->boolean('domicilio')->default(false);
+            $table->decimal('costo_domicilio', 12, 2)->default(0);
+            $table->string('direccion_entrega', 150)->nullable();
+            $table->unsignedInteger('id_municipio_entrega')->nullable();
+            $table->text('observaciones')->nullable();
+            $table->timestamps();
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_usuario');
+            $table->index('id_cotizacion');
+            $table->index('id_sucursal');
+            $table->index('id_tipo_pedido');
+            $table->index('id_estado_pedido');
+            $table->index('id_municipio_entrega');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('pedidos');
+    }
+};
+=== 2026_11_28_210141_create_detalle_pedido_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('detalle_pedido', function (Blueprint $table) {
+            $table->increments('id_detalle_pedido');
+
+            $table->unsignedInteger('id_pedido');
+            $table->unsignedInteger('id_producto');
+            $table->decimal('cantidad', 12, 2);
+            $table->decimal('precio_unitario', 12, 2);
+            $table->decimal('subtotal', 14, 2);
+            $table->timestamps();
+            $table->unique(['id_pedido', 'id_producto']);
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_pedido');
+            $table->index('id_producto');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('detalle_pedido');
+    }
+};
+=== 2026_11_28_210225_create_pagos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('pagos', function (Blueprint $table) {
+            $table->increments('id_pago');
+
+            $table->unsignedInteger('id_pedido');
+            $table->unsignedInteger('id_metodo_pago');
+            $table->dateTime('fecha_pago')->nullable();
+            $table->decimal('valor_pago', 14, 2);
+            $table->enum('estado_pago', ['pendiente', 'aprobado', 'rechazado'])->default('pendiente');
+            // Referencia que devuelve la pasarela de pagos
+            $table->string('referencia_pago', 100)->nullable()->unique();
+            $table->timestamps();
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_pedido');
+            $table->index('id_metodo_pago');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('pagos');
+    }
+};
+=== 2026_11_28_210357_create_notificaciones_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('notificaciones', function (Blueprint $table) {
+            $table->increments('id_notificacion');
+
+            $table->unsignedBigInteger('id_usuario');
+            $table->string('mensaje', 500);
+            $table->enum('tipo_notificacion', ['COTIZACION', 'PEDIDO', 'PAGO', 'INVENTARIO', 'PROMOCION', 'SISTEMA']);
+            $table->boolean('leida')->default(false);
+            $table->timestamps();
+            $table->index(['id_usuario', 'leida']);
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_usuario');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('notificaciones');
+    }
+};
+=== 2026_11_28_210458_create_auditorias_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::create('auditorias', function (Blueprint $table) {
+            $table->increments('id_auditoria');
+
+            // Si se elimina el usuario, el registro se conserva
+            $table->unsignedBigInteger('id_usuario')->nullable();
+            $table->string('accion', 100);
+            $table->string('modulo', 100);
+            $table->text('descripcion')->nullable();
+            $table->string('ip_usuario', 45)->nullable();
+            $table->dateTime('fecha_hora')->useCurrent();
+
+            // Ãndices para las llaves forÃ¡neas de la fase 3
+            $table->index('id_usuario');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('auditorias');
+    }
+};
+=== 2026_11_28_210925_add_foreign_keys_to_municipios_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('municipios', function (Blueprint $table) {
+            // id_departamento â†’ departamentos
+            $table->foreign('id_departamento')
+                ->references('id_departamento')
+                ->on('departamentos')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('municipios', function (Blueprint $table) {
+            $table->dropForeign(['id_departamento']);
+        });
+    }
+};
+=== 2026_11_28_211020_add_foreign_keys_to_usuarios_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('usuarios', function (Blueprint $table) {
+            // id_municipio â†’ municipios
+            $table->foreign('id_municipio')
+                ->references('id_municipio')
+                ->on('municipios')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_rol â†’ roles
+            $table->foreign('id_rol')
+                ->references('id_rol')
+                ->on('roles')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_tipo_usuario â†’ tipos_usuario
+            $table->foreign('id_tipo_usuario')
+                ->references('id_tipo_usuario')
+                ->on('tipos_usuario')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_sucursal â†’ sucursales
+            $table->foreign('id_sucursal')
+                ->references('id_sucursal')
+                ->on('sucursales')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('usuarios', function (Blueprint $table) {
+            $table->dropForeign(['id_municipio']);
+            $table->dropForeign(['id_rol']);
+            $table->dropForeign(['id_tipo_usuario']);
+            $table->dropForeign(['id_sucursal']);
+        });
+    }
+};
+=== 2026_11_28_211209_add_foreign_keys_to_sucursales_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('sucursales', function (Blueprint $table) {
+            // id_tienda â†’ tiendas
+            $table->foreign('id_tienda')
+                ->references('id_tienda')
+                ->on('tiendas')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_usuario_administrador â†’ usuarios
+            $table->foreign('id_usuario_administrador')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_municipio â†’ municipios
+            $table->foreign('id_municipio')
+                ->references('id_municipio')
+                ->on('municipios')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('sucursales', function (Blueprint $table) {
+            $table->dropForeign(['id_tienda']);
+            $table->dropForeign(['id_usuario_administrador']);
+            $table->dropForeign(['id_municipio']);
+        });
+    }
+};
+=== 2026_11_28_211324_add_foreign_keys_to_productos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('productos', function (Blueprint $table) {
+            // id_categoria â†’ categorias
+            $table->foreign('id_categoria')
+                ->references('id_categoria')
+                ->on('categorias')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_marca â†’ marcas
+            $table->foreign('id_marca')
+                ->references('id_marca')
+                ->on('marcas')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_unidad_medida â†’ unidades_medida
+            $table->foreign('id_unidad_medida')
+                ->references('id_unidad_medida')
+                ->on('unidades_medida')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('productos', function (Blueprint $table) {
+            $table->dropForeign(['id_categoria']);
+            $table->dropForeign(['id_marca']);
+            $table->dropForeign(['id_unidad_medida']);
+        });
+    }
+};
+=== 2026_11_28_211429_add_foreign_keys_to_inventarios_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('inventarios', function (Blueprint $table) {
+            // id_producto â†’ productos
+            $table->foreign('id_producto')
+                ->references('id_producto')
+                ->on('productos')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_sucursal â†’ sucursales
+            $table->foreign('id_sucursal')
+                ->references('id_sucursal')
+                ->on('sucursales')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('inventarios', function (Blueprint $table) {
+            $table->dropForeign(['id_producto']);
+            $table->dropForeign(['id_sucursal']);
+        });
+    }
+};
+=== 2026_11_28_211940_add_foreign_keys_to_productos_promociones_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('productos_promociones', function (Blueprint $table) {
+            // id_producto â†’ productos
+            $table->foreign('id_producto')
+                ->references('id_producto')
+                ->on('productos')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_promocion â†’ promociones
+            $table->foreign('id_promocion')
+                ->references('id_promocion')
+                ->on('promociones')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('productos_promociones', function (Blueprint $table) {
+            $table->dropForeign(['id_producto']);
+            $table->dropForeign(['id_promocion']);
+        });
+    }
+};
+=== 2026_11_28_212038_add_foreign_keys_to_movimientos_inventario_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('movimientos_inventario', function (Blueprint $table) {
+            // id_inventario â†’ inventarios
+            $table->foreign('id_inventario')
+                ->references('id_inventario')
+                ->on('inventarios')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_usuario â†’ usuarios
+            $table->foreign('id_usuario')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_pedido â†’ pedidos
+            $table->foreign('id_pedido')
+                ->references('id_pedido')
+                ->on('pedidos')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('movimientos_inventario', function (Blueprint $table) {
+            $table->dropForeign(['id_inventario']);
+            $table->dropForeign(['id_usuario']);
+            $table->dropForeign(['id_pedido']);
+        });
+    }
+};
+=== 2026_11_28_212108_add_foreign_keys_to_carritos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('carritos', function (Blueprint $table) {
+            // id_usuario â†’ usuarios
+            $table->foreign('id_usuario')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('carritos', function (Blueprint $table) {
+            $table->dropForeign(['id_usuario']);
+        });
+    }
+};
+=== 2026_11_28_212155_add_foreign_keys_to_detalle_carrito_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('detalle_carrito', function (Blueprint $table) {
+            // id_carrito â†’ carritos
+            $table->foreign('id_carrito')
+                ->references('id_carrito')
+                ->on('carritos')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_producto â†’ productos
+            $table->foreign('id_producto')
+                ->references('id_producto')
+                ->on('productos')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('detalle_carrito', function (Blueprint $table) {
+            $table->dropForeign(['id_carrito']);
+            $table->dropForeign(['id_producto']);
+        });
+    }
+};
+=== 2026_11_28_212252_add_foreign_keys_to_clientes_cotizacion_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('clientes_cotizacion', function (Blueprint $table) {
+            // id_usuario â†’ usuarios
+            $table->foreign('id_usuario')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_tipo_usuario â†’ tipos_usuario
+            $table->foreign('id_tipo_usuario')
+                ->references('id_tipo_usuario')
+                ->on('tipos_usuario')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_municipio â†’ municipios
+            $table->foreign('id_municipio')
+                ->references('id_municipio')
+                ->on('municipios')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('clientes_cotizacion', function (Blueprint $table) {
+            $table->dropForeign(['id_usuario']);
+            $table->dropForeign(['id_tipo_usuario']);
+            $table->dropForeign(['id_municipio']);
+        });
+    }
+};
+=== 2026_11_28_212347_add_foreign_keys_to_cotizaciones_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('cotizaciones', function (Blueprint $table) {
+            // id_usuario â†’ usuarios
+            $table->foreign('id_usuario')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_cliente_cotizacion â†’ clientes_cotizacion
+            $table->foreign('id_cliente_cotizacion')
+                ->references('id_cliente_cotizacion')
+                ->on('clientes_cotizacion')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_sucursal â†’ sucursales
+            $table->foreign('id_sucursal')
+                ->references('id_sucursal')
+                ->on('sucursales')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_usuario_responsable â†’ usuarios
+            $table->foreign('id_usuario_responsable')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_estado_cotizacion â†’ estados_cotizacion
+            $table->foreign('id_estado_cotizacion')
+                ->references('id_estado_cotizacion')
+                ->on('estados_cotizacion')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('cotizaciones', function (Blueprint $table) {
+            $table->dropForeign(['id_usuario']);
+            $table->dropForeign(['id_cliente_cotizacion']);
+            $table->dropForeign(['id_sucursal']);
+            $table->dropForeign(['id_usuario_responsable']);
+            $table->dropForeign(['id_estado_cotizacion']);
+        });
+    }
+};
+=== 2026_11_28_212434_add_foreign_keys_to_detalle_cotizacion_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('detalle_cotizacion', function (Blueprint $table) {
+            // id_cotizacion â†’ cotizaciones
+            $table->foreign('id_cotizacion')
+                ->references('id_cotizacion')
+                ->on('cotizaciones')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_producto â†’ productos
+            $table->foreign('id_producto')
+                ->references('id_producto')
+                ->on('productos')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('detalle_cotizacion', function (Blueprint $table) {
+            $table->dropForeign(['id_cotizacion']);
+            $table->dropForeign(['id_producto']);
+        });
+    }
+};
+=== 2026_11_28_212520_add_foreign_keys_to_pedidos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('pedidos', function (Blueprint $table) {
+            // id_usuario â†’ usuarios
+            $table->foreign('id_usuario')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_cotizacion â†’ cotizaciones
+            $table->foreign('id_cotizacion')
+                ->references('id_cotizacion')
+                ->on('cotizaciones')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_sucursal â†’ sucursales
+            $table->foreign('id_sucursal')
+                ->references('id_sucursal')
+                ->on('sucursales')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_tipo_pedido â†’ tipos_pedido
+            $table->foreign('id_tipo_pedido')
+                ->references('id_tipo_pedido')
+                ->on('tipos_pedido')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_estado_pedido â†’ estados_pedido
+            $table->foreign('id_estado_pedido')
+                ->references('id_estado_pedido')
+                ->on('estados_pedido')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_municipio_entrega â†’ municipios
+            $table->foreign('id_municipio_entrega')
+                ->references('id_municipio')
+                ->on('municipios')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('pedidos', function (Blueprint $table) {
+            $table->dropForeign(['id_usuario']);
+            $table->dropForeign(['id_cotizacion']);
+            $table->dropForeign(['id_sucursal']);
+            $table->dropForeign(['id_tipo_pedido']);
+            $table->dropForeign(['id_estado_pedido']);
+            $table->dropForeign(['id_municipio_entrega']);
+        });
+    }
+};
+=== 2026_11_28_212558_add_foreign_keys_to_detalle_pedido_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('detalle_pedido', function (Blueprint $table) {
+            // id_pedido â†’ pedidos
+            $table->foreign('id_pedido')
+                ->references('id_pedido')
+                ->on('pedidos')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_producto â†’ productos
+            $table->foreign('id_producto')
+                ->references('id_producto')
+                ->on('productos')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('detalle_pedido', function (Blueprint $table) {
+            $table->dropForeign(['id_pedido']);
+            $table->dropForeign(['id_producto']);
+        });
+    }
+};
+=== 2026_11_28_212626_add_foreign_keys_to_pagos_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('pagos', function (Blueprint $table) {
+            // id_pedido â†’ pedidos
+            $table->foreign('id_pedido')
+                ->references('id_pedido')
+                ->on('pedidos')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+
+            // id_metodo_pago â†’ metodos_pago
+            $table->foreign('id_metodo_pago')
+                ->references('id_metodo_pago')
+                ->on('metodos_pago')
+                ->restrictOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('pagos', function (Blueprint $table) {
+            $table->dropForeign(['id_pedido']);
+            $table->dropForeign(['id_metodo_pago']);
+        });
+    }
+};
+=== 2026_11_28_212655_add_foreign_keys_to_notificaciones_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('notificaciones', function (Blueprint $table) {
+            // id_usuario â†’ usuarios
+            $table->foreign('id_usuario')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->cascadeOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('notificaciones', function (Blueprint $table) {
+            $table->dropForeign(['id_usuario']);
+        });
+    }
+};
+=== 2026_11_28_212832_add_foreign_keys_to_auditorias_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('auditorias', function (Blueprint $table) {
+            // id_usuario â†’ usuarios
+            $table->foreign('id_usuario')
+                ->references('id_usuario')
+                ->on('usuarios')
+                ->nullOnDelete()
+                ->cascadeOnUpdate();
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('auditorias', function (Blueprint $table) {
+            $table->dropForeign(['id_usuario']);
+        });
+    }
+};
+=== 2026_12_04_004030_add_datos_cliente_to_usuarios_table.php
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    public function up(): void
+    {
+        Schema::table('usuarios', function (Blueprint $table) {
+            // CÃ©dula (persona natural) o NIT (empresa). Es opcional porque el
+            // personal de la ferreterÃ­a no siempre lo necesita.
+            $table->string('documento', 20)->nullable()->unique()->after('telefono');
+
+            // Solo para empresas: nombre legal que aparecerÃ¡ en cotizaciones y facturas.
+            $table->string('razon_social', 200)->nullable()->after('documento');
+
+            // Fecha en que la persona autorizÃ³ el tratamiento de sus datos personales.
+            $table->dateTime('fecha_aceptacion_datos')->nullable()->after('razon_social');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::table('usuarios', function (Blueprint $table) {
+            $table->dropUnique(['documento']);
+            $table->dropColumn(['documento', 'razon_social', 'fecha_aceptacion_datos']);
+        });
+    }
+};
