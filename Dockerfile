@@ -1,6 +1,6 @@
 FROM php:8.4-apache
 
-# Instalamos libpq-dev (necesario para Postgres) y las demás dependencias
+# Instalamos dependencias del sistema y extensiones de PHP
 RUN apt-get update && apt-get install -y \
     libpq-dev \
     libzip-dev \
@@ -31,8 +31,6 @@ RUN npm install && npm run build
 
 # Permisos para que Laravel pueda escribir en storage
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
-
-RUN docker-php-ext-install pdo pdo_pgsql
 
 # Comando de inicio: ejecuta las migraciones y enciende Apache
 CMD php artisan migrate --force && apache2-foreground
